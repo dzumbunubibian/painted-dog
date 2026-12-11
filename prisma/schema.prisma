@@ -1,0 +1,203 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  MEMBER
+  ADMIN
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum MembershipStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+}
+
+enum BillingInterval {
+  MONTHLY
+  YEARLY
+  ONE_TIME
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  REPLIED
+}
+
+model User {
+  id              String    @id @default(cuid())
+  name            String
+  email           String    @unique
+  passwordHash    String
+  role            Role      @default(MEMBER)
+  emailVerifiedAt DateTime?
+  failedLogins    Int       @default(0)
+  lockedUntil     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions    Session[]
+  resetTokens PasswordResetToken[]
+  memberships Membership[]
+  posts       Post[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  userAgent String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model SiteStat {
+  key       String @id
+  label     String
+  value     String
+  sortOrder Int    @default(0)
+}
+
+model Programme {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  title       String
+  summary     String
+  imageUrl    String?
+  sortOrder   Int     @default(0)
+  isPublished Boolean @default(true)
+}
+
+model Project {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  summary     String
+  location    String?
+  imageUrl    String?
+  completedAt DateTime?
+  sortOrder   Int       @default(0)
+  isPublished Boolean   @default(true)
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  authorName  String
+  authorRole  String?
+  quote       String
+  rating      Int      @default(5)
+  avatarUrl   String?
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model Post {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  title       String
+  excerpt     String
+  body        String
+  coverUrl    String?
+  status      PostStatus @default(DRAFT)
+  publishedAt DateTime?
+  authorId    String
+  author      User       @relation(fields: [authorId], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+model SupportPlan {
+  id          String          @id @default(cuid())
+  slug        String          @unique
+  name        String
+  description String
+  priceCents  Int
+  currency    String          @default("USD")
+  interval    BillingInterval @default(MONTHLY)
+  features    String[]
+  isFeatured  Boolean         @default(false)
+  isActive    Boolean         @default(true)
+  sortOrder   Int             @default(0)
+
+  memberships Membership[]
+}
+
+model Membership {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId    String
+  plan      SupportPlan      @relation(fields: [planId], references: [id])
+  status    MembershipStatus @default(ACTIVE)
+  startedAt DateTime         @default(now())
+  endsAt    DateTime?
+
+  @@index([userId])
+  @@index([planId])
+}
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  status    MessageStatus @default(NEW)
+  createdAt DateTime      @default(now())
+
+  @@index([status, createdAt])
+}
+
+model Campaign {
+  id                String    @id @default(cuid())
+  slug              String    @unique
+  title             String
+  summary           String
+  goalCents         Int
+  stretchGoalCents  Int?
+  raisedCents       Int?
+  currency          String    @default("USD")
+  startsAt          DateTime?
+  endsAt            DateTime?
+  isActive          Boolean   @default(true)
+}
+
+model Fact {
+  id        String @id @default(cuid())
+  text      String
+  sortOrder Int    @default(0)
+}
+
+model SiteSetting {
+  key   String @id
+  value String
+}

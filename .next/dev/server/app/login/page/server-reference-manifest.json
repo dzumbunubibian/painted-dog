@@ -1,0 +1,25 @@
+{
+  "node": {
+    "60d159b4695d61a5d46d48a330863a35969ff4ab9c": {
+      "workers": {
+        "app/login/page": {
+          "moduleId": "[project]/.next-internal/server/app/login/page/actions.mjs { ACTIONS_MODULE0 => \"[project]/app/actions.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": true
+        }
+      },
+      "exportedName": "signup",
+      "filename": "app/actions.ts"
+    },
+    "600be30b1cecee4df70d8c1a941e15e7f6d2a7d72f": {
+      "workers": {
+        "app/login/page": {
+          "moduleId": "[project]/.next-internal/server/app/login/page/actions.mjs { ACTIONS_MODULE0 => \"[project]/app/actions.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": true
+        }
+      },
+      "exportedName": "login",
+      "filename": "app/actions.ts"
+    }
+  },
+  "edge": {}
+}
